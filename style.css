@@ -3130,3 +3130,40 @@ body {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.035); }
 }
+
+/* ===== رفع قطعی چیدمان موبایل مراحل لباس کودک و آدم‌برفی ===== */
+@media (max-width: 760px) {
+  .dress-layout,
+  .snowman-layout {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+  .doll-stage,
+  .snow-yard,
+  .snowman-dressed-yard {
+    width: 100% !important;
+    min-height: 255px !important;
+    height: auto !important;
+  }
+  .dress-layout .choice-grid.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  .dress-layout .choice-card {
+    min-height: 104px !important;
+    padding: 8px 4px !important;
+    font-size: 0.8rem !important;
+  }
+  .dress-layout .art-svg {
+    width: 50px !important;
+    height: 50px !important;
+  }
+  .snowman-layout .choice-grid.cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  .stage-card {
+    padding: 14px 12px !important;
+    overflow-x: hidden;
+  }
+}
