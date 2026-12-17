@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>جشن شب یلدا با ننه‌سرما | بازی ۱۱ مرحله‌ای کودکان</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- بوم بارش برف -->
+  <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- ستاره‌های درخشان آسمان -->
+  <div class="sky-stars" aria-hidden="true"></div>
+
+  <!-- نوار بالای بازی -->
+  <header class="topbar">
+    <div class="brand-mini">
+      <span class="brand-icon">🍉</span>
+      <span>جشن شب یلدا</span>
+    </div>
+    <div class="top-controls">
+      <div class="player-pill hidden" id="playerPill">
+        <img id="miniAvatar" class="mini-avatar" alt="عکس کودک">
+        <span id="miniName">قهرمان یلدا</span>
+        <span class="star-badge">⭐ <b id="starCount">0</b></span>
+      </div>
+      <button type="button" class="icon-btn" id="btnReplayVoice" title="دوباره بخون">🔊</button>
+      <button type="button" class="icon-btn" id="btnToggleSound" title="قطع یا وصل صدا">🎵</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ========== صفحه اول: داستان ننه‌سرما + ثبت مشخصات کودک ========== -->
+    <section id="welcomeScreen" class="screen active">
+      <div class="hero-card">
+        <div class="hero-art-wrap">
+          <img src="nane-sarma.jpg" alt="ننه‌سرما و سفره شب یلدا" class="hero-art">
+          <button type="button" class="voice-fab" id="btnIntroVoice">
+            <span>🔊</span>
+            <span>شنیدن قصه ننه‌سرما</span>
+          </button>
+        </div>
+
+        <div class="hero-story">
+          <div class="pill-tag">🌙 طولانی‌ترین شب سال</div>
+          <h1>سلام کوچولوی مهربون!<br>من <span>ننه‌سرما</span> هستم</h1>
+          <p class="story-text">
+            امشب <strong>شب یلدا</strong> یعنی <strong>طولانی‌ترین شب سال</strong> و آخرین شب پاییز است!
+            فردا زمستان سفید و برفی شروع می‌شود. در این شب قشنگ، خانواده‌ها دور کرسی و سفره رنگی
+            جمع می‌شوند، <strong>انار</strong> و <strong>هندوانه</strong> و <strong>آجیل</strong> می‌خورند،
+            <strong>شعر حافظ</strong> می‌خوانند و به قصه‌های مادربزرگ و پدربزرگ گوش می‌دهند.
+          </p>
+
+          <div class="mini-facts">
+            <div class="fact-chip">❄️ برف و آدم‌برفی</div>
+            <div class="fact-chip">❤️ انار یاقوتی</div>
+            <div class="fact-chip">🍉 هندوانه شیرین</div>
+            <div class="fact-chip">📖 دیوان حافظ</div>
+          </div>
+
+          <form id="profileForm" class="profile-form" autocomplete="off">
+            <div class="form-row">
+              <label for="childName">اسم قشنگت چیه؟</label>
+              <input type="text" id="childName" maxlength="28" placeholder="مثلاً: زهرا، علی، نیما، سارا..." required>
+            </div>
+
+            <div class="form-row">
+              <label>تو دختر هستی یا پسر؟</label>
+              <div class="gender-picker">
+                <button type="button" class="gender-btn active" data-gender="girl">
+                  <span class="g-ico">👧</span>
+                  <span>دختر</span>
+                </button>
+                <button type="button" class="gender-btn" data-gender="boy">
+                  <span class="g-ico">👦</span>
+                  <span>پسر</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label>عکست رو بذار تا توی لوح تقدیر یلدا بیاد! (اختیاری)</label>
+              <div class="photo-uploader">
+                <div class="photo-preview" id="photoPreview">
+                  <span id="photoPlaceholder">📸</span>
+                  <img id="photoImg" class="hidden" alt="پیش‌نمایش عکس کودک">
+                </div>
+                <div class="photo-actions">
+                  <label for="childPhoto" class="btn-secondary upload-label">انتخاب عکس</label>
+                  <input type="file" id="childPhoto" accept="image/*" class="hidden">
+                  <small>اگر عکس نگذاری، آواتار بامزه برایت ساخته می‌شود.</small>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary btn-start">
+              <span>شروع بازی ۱۱ مرحله‌ای یلدا</span>
+              <span>✨</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== صفحه بازی ۱۱ مرحله‌ای ========== -->
+    <section id="gameScreen" class="screen">
+      <div class="progress-card">
+        <div class="progress-meta">
+          <span id="stageBadge">مرحله ۱ از ۱۵</span>
+          <span id="stageTitleMini">چیدن سفره یلدا</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="stage-dots" id="stageDots"></div>
+      </div>
+
+      <div class="stage-card" id="stageCard">
+        <div class="stage-header">
+          <div class="nane-bubble">
+            <img src="nane-sarma.jpg" alt="ننه‌سرما" class="nane-mini">
+            <div class="bubble-text">
+              <h2 id="stageHeading">عنوان مرحله</h2>
+              <p id="stagePrompt">توضیح مرحله</p>
+            </div>
+          </div>
+          <button type="button" class="btn-listen" id="btnStageVoice">🔊 دوباره بشنو</button>
+        </div>
+
+        <!-- فضای تعاملی هر مرحله -->
+        <div id="stageBody" class="stage-body"></div>
+
+        <!-- پیام تشویقی / راهنمایی -->
+        <div id="stageFeedback" class="stage-feedback hidden"></div>
+
+        <!-- دکمه‌های ناوبری پایین -->
+        <div class="stage-footer">
+          <button type="button" class="btn-secondary" id="btnPrevStage">◀ مرحله قبل</button>
+          <button type="button" class="btn-primary hidden" id="btnNextStage">مرحله بعد ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== مرحله جشن بزرگ شب یلدا (عروسک‌های سه‌بعدی خانواده + آواز کودک) ========== -->
+    <section id="endingScreen" class="screen">
+      <div class="ending-card">
+        <div class="confetti-ribbon">🎉 جشن بزرگ شب یلدا با خانواده عروسکی و ننه‌سرما! 🎉</div>
+        <h2 id="endingTitle">آفرین قهرمان یلدا!</h2>
+        <p id="endingSubtitle" class="ending-sub">حالا نوبت اجرای شاد تو در جشن شب یلداست؛ همه با لبخند به آواز تو گوش می‌دن!</p>
+
+        <!-- صحنه سه‌بعدی عروسکی جشن یلدا با کودک آوازخوان (بدون تلویزیون، فقط صدا) -->
+        <div id="grandFinaleScene" class="grand-finale-scene"></div>
+
+        <!-- کارت شعر و فال حافظ شب یلدا -->
+        <div class="hafez-finale-card">
+          <div class="hafez-finale-head">
+            <span>📖 شعر و فال حافظ شب یلدا</span>
+            <button type="button" class="btn-secondary btn-mini" id="btnNewHafezPoem">✨ فال حافظ دیگر</button>
+          </div>
+          <blockquote id="hafezPoemVerse" class="hafez-verse"></blockquote>
+          <p id="hafezPoemMeaning" class="hafez-meaning"></p>
+        </div>
+
+        <div class="ending-actions">
+          <button type="button" class="btn-primary btn-cert-next" id="btnGoCertificate">🏆 رفتن به مرحله لوح تقدیر طلایی ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== مرحله نهایی: صفحه اختصاصی لوح تقدیر طلایی ========== -->
+    <section id="certificateScreen" class="screen">
+      <div class="ending-card cert-stage-card">
+        <div class="confetti-ribbon">🏆 مرحله پایانی: اهدای لوح تقدیر جشن شب یلدا! 🏆</div>
+        <h2 id="certStageTitle">لوح تقدیر قهرمان شب یلدا</h2>
+        <p class="ending-sub">این لوح تقدیر یادگاری زیبا از طرف ننه‌سرما، آدم‌برفی و پیش‌دبستانی پویندگان هدف پیشرو برای توست!</p>
+
+        <div class="positive-badges" id="positiveBadges"></div>
+
+        <div class="cert-preview-wrap cert-3d-frame">
+          <canvas id="certCanvas" width="1200" height="850"></canvas>
+        </div>
+
+        <div class="ending-actions">
+          <button type="button" class="btn-primary" id="btnDownloadCert">📥 دانلود لوح تقدیر (تصویر)</button>
+          <button type="button" class="btn-secondary" id="btnPrintCert">🖨️ چاپ لوح تقدیر</button>
+          <button type="button" class="btn-secondary" id="btnBackToParty">🎵 بازگشت به جشن یلدا</button>
+          <button type="button" class="btn-secondary" id="btnReplayGame">🔄 بازی دوباره</button>
+        </div>
+
+        <div class="school-credit">
+          🏫 پیش‌دبستانی پویندگان هدف پیشرو • مربی و طراح: سمانه کسب‌کار • منطقه ۱۰ تهران
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- صداهای فارسی Base64 جاسازی‌شده در کد (کاملاً آفلاین و خودکار) -->
+  <script src="art.js"></script>
+  <script src="audio-b64.js"></script>
+  <script src="cert-bg-b64.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
