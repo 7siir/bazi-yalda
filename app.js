@@ -312,54 +312,75 @@
     if (!state.soundOn) return;
     const bank = window.YALDA_AUDIO || {};
     const src = bank[key];
-    if (!src) return;
+    if (!src) {
+      // فایل صدا هنوز در حال دانلود است؛ به محض آماده شدن پخش می‌شود
+      pendingAutoKey = key;
+      return;
+    }
 
     stopVoice();
     const mySeq = voiceSeq;
 
     try {
       const ctx = ensureAudioCtx();
-      if (ctx) {
-        if (ctx.state === 'suspended') await ctx.resume().catch(() => {});
-        if (ctx.state === 'running') {
-          let buf = decodedCache[key];
-          if (!buf) {
-            buf = await ctx.decodeAudioData(dataUriToArrayBuffer(src).slice(0));
-            decodedCache[key] = buf;
-          }
-          if (mySeq !== voiceSeq) return;
-          const node = ctx.createBufferSource();
-          node.buffer = buf;
-          node.connect(ctx.destination);
-          activeVoiceNode = node;
-          pendingAutoKey = null;
-          node.onended = () => { if (activeVoiceNode === node) activeVoiceNode = null; };
-          node.start(0);
-          return;
+      if (ctx && ctx.state === 'running') {
+        let buf = decodedCache[key];
+        if (!buf) {
+          buf = await ctx.decodeAudioData(dataUriToArrayBuffer(src).slice(0));
+          decodedCache[key] = buf;
         }
+        if (mySeq !== voiceSeq) return;
+        const node = ctx.createBufferSource();
+        node.buffer = buf;
+        node.connect(ctx.destination);
+        activeVoiceNode = node;
+        pendingAutoKey = null;
+        node.onended = () => { if (activeVoiceNode === node) activeVoiceNode = null; };
+        node.start(0);
+        return;
       }
     } catch (_) {}
 
     if (mySeq !== voiceSeq) return;
     const audio = new Audio(src);
     currentAudio = audio;
-    audio.play().then(() => { pendingAutoKey = null; }).catch(() => {
+    audio.play().then(() => {
+      pendingAutoKey = null;
+    }).catch(() => {
       if (currentAudio === audio) currentAudio = null;
       pendingAutoKey = key;
     });
   }
 
-  window.addEventListener('DOMContentLoaded', () => playVoice('intro'));
+  // تلاش برای پخش خودکار صدای قصه ننه‌سرما از همان لحظه اول
+  pendingAutoKey = 'intro';
+  if (window.YALDA_AUDIO) {
+    playVoice('intro');
+  }
+  window.addEventListener('yalda-audio-ready', () => {
+    if (pendingAutoKey && state.soundOn) {
+      playVoice(pendingAutoKey);
+    } else if (welcomeScreen.classList.contains('active') && state.soundOn && !currentAudio && !activeVoiceNode) {
+      playVoice('intro');
+    }
+  });
+  window.addEventListener('yalda-cert-ready', () => {
+    if (certificateScreen && certificateScreen.classList.contains('active')) {
+      try { drawCertificate(); } catch (_) {}
+    }
+  });
 
   function unlockPendingVoice() {
     ensureAudioCtx();
     if (pendingAutoKey && state.soundOn) {
-      const k = pendingAutoKey;
-      pendingAutoKey = null;
-      playVoice(k);
+      if (window.YALDA_AUDIO && window.YALDA_AUDIO[pendingAutoKey]) {
+        const k = pendingAutoKey;
+        pendingAutoKey = null;
+        playVoice(k);
+      }
     }
   }
-  ['pointerdown', 'touchstart', 'keydown'].forEach((ev) => {
+  ['pointerdown', 'touchstart', 'click', 'keydown', 'focusin'].forEach((ev) => {
     window.addEventListener(ev, unlockPendingVoice, { passive: true });
   });
 
@@ -419,6 +440,8 @@
 
   profileForm.addEventListener('submit', (e) => {
     e.preventDefault();
+    ensureAudioCtx();
+    pendingAutoKey = null;
     const nm = childNameInput.value.trim();
     if (!nm) {
       showToast('اول اسم قشنگت رو بنویس عزیزم!');
