@@ -841,6 +841,7 @@
     else if (st.type === 'wishLanterns') renderWishLanternsStage(idx);
 
     playVoice(`s${idx + 1}`);
+    if (idx >= 8) preloadFinaleAssets();
   }
 
   /* ----- مراحل کشیدن و چیدن روی سفره/کرسی (Drag & Drop واقعی) ----- */
@@ -1884,12 +1885,35 @@
     spawnSparkles(e.clientX, e.clientY, ['📖', '✨', '⭐']);
   });
 
+  let preloadedFinaleGender = null;
+  let preloadedPartyAudio = null;
+  function preloadFinaleAssets() {
+    if (preloadedFinaleGender === state.gender) return;
+    preloadedFinaleGender = state.gender;
+    const isGirl = state.gender === 'girl';
+    ['finale-sofreh.jpg', isGirl ? 'puppet-girl.png' : 'puppet-boy.png', 'cert-bg.jpg'].forEach((src) => {
+      const im = new Image();
+      im.src = src;
+    });
+    const songFile = isGirl ? 'yalda-song-girl.mp3' : 'yalda-song-boy.mp3';
+    preloadedPartyAudio = new Audio(songFile);
+    preloadedPartyAudio.preload = 'auto';
+    preloadedPartyAudio.loop = true;
+    try { preloadedPartyAudio.load(); } catch (_) {}
+  }
+
   function startPartySongAndLipSync() {
     stopPartySong();
     const songFile = state.gender === 'girl' ? 'yalda-song-girl.mp3' : 'yalda-song-boy.mp3';
-    partyAudio = new Audio(songFile);
+    if (preloadedPartyAudio && preloadedFinaleGender === state.gender) {
+      partyAudio = preloadedPartyAudio;
+    } else {
+      partyAudio = new Audio(songFile);
+      partyAudio.preload = 'auto';
+    }
     partyAudio.loop = true;
     partyAudio.muted = !state.soundOn;
+    try { partyAudio.currentTime = 0; } catch (_) {}
 
     const inner = document.getElementById('singingPuppetInner');
     const mouth = document.getElementById('puppetMouthLive');
