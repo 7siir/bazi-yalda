@@ -352,12 +352,41 @@
     });
   }
 
-  // تلاش برای پخش خودکار صدای قصه ننه‌سرما از همان لحظه اول
-  pendingAutoKey = 'intro';
-  if (window.YALDA_AUDIO) {
-    playVoice('intro');
+  const splashOverlay = document.getElementById('splashOverlay');
+  const btnEnterYalda = document.getElementById('btnEnterYalda');
+  let hasEnteredGame = !splashOverlay;
+
+  function unlockAudioSilently() {
+    const ctx = ensureAudioCtx();
+    if (ctx) {
+      try {
+        const silentBuf = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = silentBuf;
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch (_) {}
+    }
   }
+
+  if (btnEnterYalda && splashOverlay) {
+    btnEnterYalda.addEventListener('click', (e) => {
+      e.stopPropagation();
+      hasEnteredGame = true;
+      unlockAudioSilently();
+      playSfx('pop');
+      splashOverlay.classList.add('hidden-splash');
+      setTimeout(() => { splashOverlay.style.display = 'none'; }, 420);
+      pendingAutoKey = 'intro';
+      playVoice('intro');
+    });
+  } else {
+    pendingAutoKey = 'intro';
+    if (window.YALDA_AUDIO) playVoice('intro');
+  }
+
   window.addEventListener('yalda-audio-ready', () => {
+    if (!hasEnteredGame) return;
     if (pendingAutoKey && state.soundOn) {
       playVoice(pendingAutoKey);
     } else if (welcomeScreen.classList.contains('active') && state.soundOn && !currentAudio && !activeVoiceNode) {
@@ -371,6 +400,7 @@
   });
 
   function unlockPendingVoice() {
+    if (!hasEnteredGame) return;
     ensureAudioCtx();
     if (pendingAutoKey && state.soundOn) {
       if (window.YALDA_AUDIO && window.YALDA_AUDIO[pendingAutoKey]) {

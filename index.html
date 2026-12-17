@@ -7,6 +7,24 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- صفحه ورود تک‌کلیکه برای باز کردن قفل صدای مرورگر و پخش فوری قصه ننه‌سرما -->
+  <div id="splashOverlay" class="splash-overlay" role="dialog" aria-modal="true" aria-label="ورود به جشن شب یلدا">
+    <div class="splash-card">
+      <div class="splash-avatar-wrap">
+        <img src="nane-sarma.jpg" alt="ننه‌سرما" class="splash-avatar">
+        <span class="splash-sparkle">✨</span>
+      </div>
+      <div class="splash-badge">🌙 طولانی‌ترین شب سال</div>
+      <h2 class="splash-title">جشن شب یلدا با ننه‌سرما</h2>
+      <p class="splash-sub">بزن روی دکمه زیر تا صدای قصه ننه‌سرما پخش بشه و وارد بازی بشیم!</p>
+      <button type="button" id="btnEnterYalda" class="btn-primary splash-enter-btn">
+        <span>🔊</span>
+        <span>ورود به جشن شب یلدا</span>
+        <span>🍉</span>
+      </button>
+    </div>
+  </div>
+
   <!-- بوم بارش برف -->
   <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
 
