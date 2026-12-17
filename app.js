@@ -369,17 +369,20 @@
     }
   }
 
-  if (btnEnterYalda && splashOverlay) {
-    btnEnterYalda.addEventListener('click', (e) => {
-      e.stopPropagation();
+  if (splashOverlay) {
+    const enterFromModal = (e) => {
+      if (e) e.stopPropagation();
+      if (hasEnteredGame) return;
       hasEnteredGame = true;
       unlockAudioSilently();
       playSfx('pop');
       splashOverlay.classList.add('hidden-splash');
-      setTimeout(() => { splashOverlay.style.display = 'none'; }, 420);
+      setTimeout(() => { splashOverlay.style.display = 'none'; }, 380);
       pendingAutoKey = 'intro';
       playVoice('intro');
-    });
+    };
+    splashOverlay.addEventListener('click', enterFromModal);
+    if (btnEnterYalda) btnEnterYalda.addEventListener('click', enterFromModal);
   } else {
     pendingAutoKey = 'intro';
     if (window.YALDA_AUDIO) playVoice('intro');
